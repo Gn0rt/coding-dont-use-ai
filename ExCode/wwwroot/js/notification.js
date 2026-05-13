@@ -15,7 +15,6 @@ function loadNotifications(type) {
         type: "POST",
         data: { type: type },
         success: function (response) {
-            console.log(response);
             $("#notification-container").hide().html(response).fadeIn();
             const count = $(".notification-item").length;
             $("#noti-count").text(count + " thông báo");
@@ -34,4 +33,25 @@ $(document).ready(function () {
         $(this).addClass("active");
         loadNotifications(type);
     });
+    $("#notification-container").on("click", ".list-group-item .delete-noti", function () {
+        const id = $(this).data("id");
+        console.log("id: ", id);
+        if (confirm("Bạn có chắc muốn xóa thông báo này")) {
+            $.ajax({
+                url: "/Notification/DeleteNotification",
+                type: "POST",
+                data: { id: id },
+                success: function (res) {
+                    console.log(res);
+                    if (res.success) {
+                        alert(`${res.message}`);
+                        loadNotifications($(".btn-filter.active").data("type"));
+                    } else {
+                        alert(`${res.message}`);
+                    }
+                }
+            });
+        }
+        
+    })
 });
