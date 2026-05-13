@@ -1,0 +1,58 @@
+@model List<ExCode.Models.NotificationModel>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="text-center p-5">
+        <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Không có thông báo nào.</p>
+    </div>
+}
+else
+{
+    <div class="list-group list-group-flush">
+        @foreach (var item in Model)
+        {
+            <div class="list-group-item list-group-item-action d-flex align-items-start border-0 rounded shadow-sm mb-2 p-3 notification-item @(item.isRead ? "read" : "unread")" data-id="@item.id">
+                <div class="me-3">
+                    <span class="badge rounded-pill @GetBadgeClass(item.type) p-2">
+                        <i class="@GetIcon(item.type)"></i>
+                    </span>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold">@item.title</h6>
+                        <small class="text-muted">@item.CreatedDate.ToString("HH:mm dd/MM/yyyy")</small>
+                    </div>
+                    <p class="mb-1 text-secondary">@item.content</p>
+                </div>
+                <div class="ms-3">
+                    <button class="btn btn-sm btn-outline-danger delete-noti" data-id="@item.id">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@functions {
+    string GetBadgeClass(ExCode.Models.TypeNoti type)
+    {
+        return type switch
+        {
+            ExCode.Models.TypeNoti.System => "bg-primary",
+            ExCode.Models.TypeNoti.Unread => "bg-warning",
+            _ => "bg-info"
+        };
+    }
+
+    string GetIcon(ExCode.Models.TypeNoti type)
+    {
+        return type switch
+        {
+            ExCode.Models.TypeNoti.System => "fas fa-cog",
+            ExCode.Models.TypeNoti.Unread => "fas fa-envelope",
+            _ => "fas fa-bell"
+        };
+    }
+}
